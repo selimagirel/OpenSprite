@@ -1,0 +1,344 @@
+.studio {
+  width: min(1020px, 96vw);
+  max-height: 96dvh;
+  overflow: auto;
+  user-select: none;
+}
+.studio .dialoghead {
+  gap: 15px;
+}
+.studio .dialoghead small {
+  margin-right: auto;
+  max-width: 50%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 284px;
+  min-height: min(490px, 68vh);
+}
+.workspace {
+  background: #030303;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#workArea {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+}
+#workCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+#workArea.mask {
+  background-color: #181818;
+  background-image: conic-gradient(#252525 25%, transparent 0 50%, #252525 0 75%, transparent 0);
+  background-size: 22px 22px;
+}
+#magnify {
+  position: absolute;
+  bottom: 13px;
+  left: 13px;
+}
+#magnify button {
+  height: 26px;
+}
+#magnify #scale {
+  width: 55px;
+  font-variant-numeric: tabular-nums;
+}
+#workTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  pointer-events: none;
+  color: white;
+  background: #070707e8;
+  border: 1px solid #ffffff1f;
+  padding: 6px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.studio .options {
+  border-left: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 12.5px;
+  color: #e9e9eb;
+}
+.studio .options p,
+.studio .options small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #bdbdc2;
+}
+.studio .options .setting {
+  font-size: 12px;
+}
+.studio .options hr {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.studio .options h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.studio .actions {
+  min-height: 65px;
+}
+#studioStatus {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#studioStatus.bad {
+  color: #ffab85;
+}
+.pills,
+.maskTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.pills {
+  background: #020202;
+  border-radius: 8px;
+  padding: 3px;
+}
+.pills button,
+.maskTools button {
+  font-size: 12px;
+  padding-inline: 6px;
+}
+.pills .on,
+.maskTools .on,
+.options button.on {
+  border: 1px solid #347867;
+  background: #0d2921;
+  color: var(--accent);
+}
+.maskTools button:not(.on) {
+  border: 1px solid #393939;
+  background: var(--field);
+}
+.studio .row.tight {
+  gap: 5px;
+}
+.studio .row.tight button {
+  flex: auto;
+  font-size: 12px;
+}
+.studio .row.tight button.icon {
+  flex: none;
+}
+.studio #cutAI {
+  background: #0b372b;
+  color: #82f1d2;
+  border: 1px solid #377764;
+  height: 39px;
+}
+#cutHelp {
+  min-height: 39px;
+}
+#cutUndo,
+#cutRedo {
+  border: 1px solid var(--line);
+}
+#seekBar {
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  background: #0a0a0a;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#seekBar output {
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#seekBar input {
+  flex: 1;
+  min-width: 0;
+}
+.options select {
+  width: 100%;
+}
+.options .row > .field {
+  min-width: 0;
+  flex: 1;
+}
+.studio .options .row {
+  gap: 8px;
+}
+#clipPreview {
+  background: #070707;
+  border-radius: 9px;
+  width: 100%;
+  height: 166px;
+  object-fit: contain;
+}
+#calPose {
+  height: 105px;
+  display: block;
+  margin: 0 auto;
+  color: var(--accent);
+}
+.studio progress {
+  width: 100%;
+}
+@media (max-width: 740px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .studio .options {
+    gap: 12px;
+    padding: 15px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .actions {
+    padding: 12px;
+    gap: 5px;
+    flex-wrap: wrap;
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    z-index: 3;
+  }
+  #studioStatus {
+    flex-basis: 100%;
+  }
+  #workArea {
+    min-height: 38vh;
+  }
+  .studio .dialoghead small {
+    max-width: 30%;
+  }
+  .studio .dialoghead {
+    padding: 12px;
+    gap: 8px;
+  }
+  .studio .dialoghead h3 {
+    font-size: 14px;
+  }
+  #calPose {
+    height: 70px;
+  }
+}
+.sourceRow {
+  display: flex;
+  gap: 7px;
+}
+.sourceRow button {
+  font-size: 12px !important;
+  flex: 1;
+  gap: 6px;
+  padding: 0 7px;
+  height: 35px !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+.sourceRow button + button {
+  flex: 1.35;
+}
+#calibrate {
+  border: 1px solid #3b5554;
+  color: var(--accent);
+  margin-top: -8px;
+  height: 31px;
+  font-size: 12px;
+}
+#right:has(.live) #settings {
+  gap: clamp(10px, 2vh, 24px);
+}
+#right:has(.live) #monitor {
+  height: clamp(100px, 17vh, 210px);
+}
+@media (max-width: 1020px) {
+  .sourceRow button {
+    font-size: 11px !important;
+    gap: 4px;
+    padding: 0 3px;
+  }
+}
+#referenceTools,
+#videoProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#referenceTools .setting .select {
+  width: 102px;
+}
+#videoProgress progress {
+  height: 8px;
+  accent-color: var(--accent);
+}
+#seekBar button {
+  width: 23px;
+}
+.studio .field input {
+  box-sizing: border-box;
+}
+@media (min-width: 751px) and (min-height: 642px) {
+  #left {
+    overflow: hidden;
+  }
+  #library {
+    min-height: 0;
+  }
+  #clips {
+    overflow-y: auto;
+    overflow-x: hidden;
+    grid-auto-rows: max-content;
+  }
+}
+#undoFix {
+  font-size: 12px;
+  background: #191919;
+}
+#videoProgress {
+  gap: 12px;
+}
+#videoProgress p {
+  line-height: 1.54;
+}
+#undoFix:disabled {
+  opacity: 0.5;
+}
+@media (max-height: 700px) and (min-width: 741px) {
+  .desk {
+    min-height: 390px;
+  }
+  .studio .options {
+    padding: 14px;
+    gap: 12px;
+  }
+  #referenceTools {
+    gap: 9px;
+  }
+  .studio .actions,
+  .studio .dialoghead {
+    padding-block: 10px;
+  }
+  .studio .actions {
+    min-height: 50px;
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>OpenSprite</title>
+  <path fill="#5bf2ca" d="M10 2h14v3h4v4h3v20h-6v-4h-5v4h-6v-4H9v4H3V12h3V6h4z"/>
+  <path fill="#061913" d="M12 10h4v8h-4zm10 0h4v8h-4z"/>
+  <path fill="#fff" d="M7 7h4v4H7z"/>
+</svg>
