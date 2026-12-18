@@ -1,7 +1,8 @@
+import { animalPoints, animalJoints, animalParents } from './animal'
 import { Backdrop, type Scene } from './scenes'
 import { geometry, type FitBox } from './export'
 import { drawLandmarks } from './calibration'
-import { type Point, type Pose, parents, solve, clamp, joints } from './motion'
+import { type Point, type Pose, solve, clamp, joints } from './motion'
 import { createCanvas, type Rig } from './rig'
 import type { Tracker } from './tracking'
 import { dollar as $ } from './ui'
@@ -56,14 +57,14 @@ function skeleton(
     ctx.shadowColor = '#45f6ce66'
     ctx.shadowBlur = 7
   }
-  for (let i = 1; i < 19; i++) {
-    const a = q[parents[i]],
+  for (let i = 1; i < q.length; i++) {
+    const a = q[animalParents[i]],
       b = q[i]
     if (!monitor) line(ctx, a, b, '#0c1a24bb', 5.5)
     const col = scores && scores[i] < threshold ? '#99a5ad7a' : monitor ? '#5ddcbe' : mint
     line(ctx, a, b, col, monitor ? 2.2 : 2.6)
   }
-  for (let i = 0; i < 19; i++) {
+  for (let i = 0; i < q.length; i++) {
     const a = q[i],
       highlight = i === hover
     if (monitor && i === 2) {
@@ -164,7 +165,7 @@ export class View {
       ? Math.min(h * 0.69, (w * 0.81) / Math.max(0.98, full)) * this.zoom
       : step * layout.scale * A
     const scale = size / A
-    const center = rig.isDemo && !this.editing ? 0.525 : 0.5
+    const center = 0.5
     const cx = w * center + this.pan.x
     const level = Math.round(worldHeight * 0.805) * unit
     const cy =
@@ -254,10 +255,10 @@ export class View {
     if (this.editing && this.hover >= 0) {
       const q = this.points[this.hover]
       Object.assign($('jointLabel').style, { left: q.x + 'px', top: q.y - 15 + 'px' })
-      $('jointLabel').textContent = joints[this.hover]
+      $('jointLabel').textContent = (rig.source.animal ? animalJoints : joints)[this.hover]
     }
   }
-  monitor(tracker: Tracker, live: boolean, mirror: boolean, threshold: number, pose: Pose) {
+  monitor(tracker: Tracker, live: boolean, mirror: boolean, threshold: number, pose: Pose, rig: Rig) {
     const { ctx, w, h } = prepare(this.feed)
     if (!w || !h) return
     if (live) {
@@ -276,6 +277,15 @@ export class View {
       ctx.drawImage(v, x, y, W, H)
       ctx.restore()
       if (tracker.sample?.landmarks) drawLandmarks(ctx, tracker.sample.landmarks, H, threshold, 2.25, x, y)
+      return
+    }
+    if (rig.source.animal) {
+      const scale = Math.min(w / 148, h / 112)
+      const q = animalPoints(rig.joints, pose).map((p) => ({
+        x: w / 2 + (p.x - rig.joints[0].x - 10) * scale,
+        y: h / 2 + (p.y - rig.joints[0].y + 6) * scale,
+      }))
+      skeleton(ctx, q, false, -1, true)
       return
     }
     const pts = [
@@ -313,7 +323,7 @@ export function thumbnail(rig: Rig, p: Pose, side = 140, scale = 0.88) {
     canvas,
     p,
     (side * scale) / rig.height,
-    side * (rig.isDemo ? 0.54 : 0.5),
+    side * (rig.source.animal ? 0.42 : 0.5),
     side * (0.5 + clamp(-p[1] * 0.55, -0.08, 0.13)),
   )
   return canvas

@@ -224,6 +224,111 @@ try {
   assert.equal(neutral[4], 0)
   assert.equal(guided(neutral, locked, 1.5, null)[4], Math.PI / 2)
   console.log('Motion guide format, compatibility, input validation and interpolation passed.')
+
+  const { examples, example, kai, frame, mix } = await server.ssrLoadModule('/src/motion.ts')
+  const { animalExamples, animalPoints, animalRest, animalParents } =
+    await server.ssrLoadModule('/src/animal.ts')
+  const { changeRange, changePose, editable } = await server.ssrLoadModule('/src/frames.ts')
+  const { newProject, current, switchBank, restore } = await server.ssrLoadModule('/src/characters.ts')
+  const people = examples(),
+    animals = animalExamples(),
+    strideClip = makeClip(
+      'Walk',
+      24,
+      Array.from({ length: 18 }, (_, k) => example('Walk', k, 18)),
+    )
+  const upgradedClips = await restore({ ...newProject(), clips: [strideClip] })
+  assert.deepEqual(upgradedClips.clips[0], people[1])
+  for (const [i, clip] of people.slice(0, 2).entries()) {
+    assert.equal(clip.fps, 10)
+    assert.equal(clip.frames.length, i ? 13 : 10)
+    for (const [j, p] of clip.frames.entries()) {
+      assert.equal(p[23] * 32, j + (i ? 10 : 0))
+      assert.deepEqual(between(clip, j, 0.7, true), p)
+    }
+  }
+  const r = kai.map(([x, y]) => ({ x, y }))
+  for (const sample of [strideClip, ...people.slice(2), ...animals]) {
+    assert.equal(sample.fps, 24)
+    sample.frames.forEach((p, i) => {
+      const next = sample.frames[(i + 1) % sample.frames.length]
+      assert.ok(
+        p.every((v, j) => Number.isFinite(v) && Math.abs(wrap(v - next[j])) < 1),
+        sample.name,
+      )
+      assert.ok(between(sample, i, 0.5, true).every(Number.isFinite))
+      if (p.length === 25) {
+        const pts = animalPoints(animalRest, p)
+        assert.equal(pts.length, 23)
+        for (let j = 1; j < pts.length; j++) {
+          const ref = j >= 19 ? 11 : distance(animalRest[animalParents[j]], animalRest[j])
+          assert.ok(Math.abs(distance(pts[animalParents[j]], pts[j]) - ref) < 1e-6)
+        }
+      }
+    })
+  }
+  for (const [i, p] of strideClip.frames.entries()) {
+    const q = solve(r, p, 1200)
+    const planted = i < strideClip.frames.length / 2 ? 17 : 13
+    assert.ok(Math.abs(q[planted].y - 1102) < 2)
+    if (i % 9) assert.ok(q[planted].x < solve(r, strideClip.frames[i - 1], 1200)[planted].x)
+  }
+  console.log('Preset seams, planted feet and animal link lengths passed.')
+  const trim = { ...strideClip, start: 2, end: 12, blend: 3 }
+  const baked = editable(trim)
+  assert.equal(baked.blend, 0)
+  for (let i = 2; i <= 12; i++) assert.deepEqual(frame(trim, i), baked.frames[i])
+  const selection = { clip: baked, index: 5, anchor: 3 }
+  const cut = changeRange(selection, 'delete')
+  assert.equal(cut.clip.end, 9)
+  assert.deepEqual(cut.clip.frames, [...baked.frames.slice(0, 3), ...baked.frames.slice(6)])
+  const allFrames = { ...selection, index: 2, anchor: 12 }
+  assert.equal(changeRange(allFrames, 'delete'), allFrames)
+  const dup = changeRange(selection, 'duplicate')
+  assert.equal(dup.clip.end, 15)
+  assert.deepEqual(dup.clip.frames.slice(6, 9), baked.frames.slice(3, 6))
+  const changed = changePose(dup, rest())
+  assert.deepEqual(changed.clip.frames[8], rest())
+  assert.equal(changed.clip.frames[5], strideClip.frames[5])
+  assert.notEqual(changed.clip.frames, dup.clip.frames)
+  const smoothed = changeRange(selection, 'smooth')
+  assert.deepEqual(smoothed.clip.frames[4], mix(strideClip.frames[2], strideClip.frames[6], 0.5))
+  assert.equal(smoothed.clip.frames[1], strideClip.frames[1])
+  const project = newProject()
+  project.clips[1] = changed.clip
+  project.selected = 1
+  for (const id of ['cat', 'fox', 'sky']) {
+    const c = project.characters.find((c) => c.id === id)
+    assert.equal(switchBank(project, c), id !== 'fox')
+    project.active = id
+    assert.equal(current(project).id, id)
+    if (id === 'cat') project.clips[0].name = 'Blink'
+    if (id === 'fox') assert.equal(project.clips[0].name, 'Blink')
+  }
+  assert.equal(project.selected, 1)
+  assert.equal(project.clips[1], changed.clip)
+  assert.deepEqual(
+    project.characters.map((c) => c.name),
+    ['Sky', 'Ruby', 'Onyx', 'Cat', 'Fox'],
+  )
+  const oldPreset = { ...project.characters[0], id: 'kai', name: 'Kai' }
+  const custom = { ...oldPreset, id: 'custom', preview: 'data:image/png;base64,' }
+  const upgraded = await restore({ ...project, active: 'kai', characters: [oldPreset, custom] })
+  assert.equal(upgraded.active, 'sky')
+  assert.equal(upgraded.characters.at(-1), custom)
+  assert.equal(
+    upgraded.characters.some((c) => c.id === 'kai'),
+    false,
+  )
+  assert.equal(upgraded.clips[1], changed.clip)
+  const migrated = await restore({
+    ...project,
+    characters: project.characters.filter((c) => !c.animal),
+    clips: [{ ...strideClip, source: 'camera', fps: 12 }],
+  })
+  assert.equal(migrated.characters.filter((c) => c.animal).length, 2)
+  assert.equal(migrated.clips[0].fps, 12)
+  console.log('Frame edits, trim boundaries, isolation, migration and switching body plans passed.')
 } finally {
   await server.close()
 }

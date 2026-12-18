@@ -1,0 +1,128 @@
+.frameEditor .options {
+  gap: 13px;
+}
+.frameEditor .options p,
+.frameEditor .options small {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+.frameTitle,
+.frameNav,
+.frameView,
+#poseStrip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.frameTitle h4 {
+  margin-right: auto !important;
+}
+.frameTitle .icon {
+  width: 29px;
+  height: 27px;
+  background: #1b1b1b;
+  border: 1px solid var(--line);
+}
+.frameEditor .options select {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  background: #191919;
+  border: 1px solid #383838;
+  border-radius: 6px;
+}
+.frameView {
+  justify-content: space-between;
+}
+.frameEditor .frameView .setting {
+  gap: 7px;
+  margin: 0;
+}
+#shift,
+#turn {
+  display: grid;
+  gap: 8px;
+  min-height: 69px;
+  align-content: center;
+}
+.frameEditor .slider {
+  margin: 0;
+}
+.rangeActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.rangeActions button {
+  padding: 0 6px;
+  gap: 6px;
+  font-size: 12px;
+}
+#poseDelete {
+  grid-column: span 2;
+  color: #ff9299;
+  background: #260f12;
+  border-color: #50252b;
+}
+#poseDelete:hover:not(:disabled) {
+  background: #40191b;
+}
+.frameNav {
+  padding: 8px 13px 6px;
+  border-top: 1px solid var(--line);
+}
+.frameNav input {
+  flex: 1;
+  min-width: 40px;
+}
+.frameNav .icon {
+  height: 30px;
+  width: 30px;
+}
+#poseNumber {
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  margin: 0 5px;
+  color: #ececec;
+  font-weight: 550;
+}
+#poseStrip {
+  margin: 0 14px 14px;
+  gap: 4px;
+  justify-content: center;
+  min-height: 68px;
+}
+#poseStrip button {
+  flex: 1;
+  flex-direction: column;
+  max-width: 70px;
+  min-width: 0;
+  border-radius: 5px;
+  background: #141414;
+  border: 1px solid var(--line);
+  padding: 0 0 4px;
+  font:
+    500 10px Inter,
+    sans-serif;
+  gap: 1px;
+  height: 68px;
+  color: #b3b3b3;
+}
+#poseStrip canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+#poseStrip button[aria-pressed='true'] {
+  background: #112822;
+  border-color: #357769;
+  color: #c3ffed;
+}
+#poseStrip button:hover,
+#poseStrip .current[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: #143b30;
+}

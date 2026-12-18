@@ -2,15 +2,31 @@
 
 [Back to the project](../README.md) · [Watch the preset demo](OpenSprite-Presets.mp4) · [Built by Selim.py](https://x.com/SelimPy)
 
-![OpenSprite editor showing Kai in Crimson Hollow with the character library, motion controls and timeline](editor.png)
+![OpenSprite editor showing Sky in Crimson Hollow with the character library, motion controls and timeline](editor.png)
 
 ## Pick a character and a stage
 
-Choose **Kai**, **Nova**, **Bolt** or **Fern** in Characters. Click a motion clip to play it. Click the active clip again to pause. During playback you can switch portraits without restarting the motion. Clips belong to the project, and each character has an independent rig.
+Choose **Sky**, **Ruby** or **Onyx** in Characters. Click a motion clip to play it. Click the active clip again to pause. You can switch between human portraits during playback without restarting the motion. Each character has an independent rig.
 
 Open **View all** for the full character library. **My uploads** shows your characters with a full-body thumbnail. Use the pencil to rename an upload or the trash icon to remove one. Undo can restore a removed upload during the same session.
 
 Select a thumbnail at the bottom of the canvas or open **Scene** for the larger picker. Press **S** to cycle. Crimson Hollow, Moss Vault, Moonwater and Still Garden are four atmospheric stages. Sunlit Ruins and Neon Rooftop are brighter alternatives. Black studio and Transparent enlarge the sprite for inspection. The checkerboard indicates transparency. Scene art, the contact shadow and reflections are preview-only.
+
+### Human Idle and Walk
+
+Sky, Ruby and Onyx use the supplied animation frames for Idle and Walk. Playback holds each drawing for 100 ms at the default 10 FPS. The editor skips tweening between these drawings so the preview matches the export. Choose **Edit frames** to adjust an individual drawing or remove a frame. The joint handles on these drawings approximate the original poses. Large edits can distort overlapping limbs.
+
+Run, Jump, Attack and captured motion use the base rig. Uploaded characters use the skeletal versions of Idle and Walk. Existing edited or recorded clips stay in your project when the built-in samples update.
+
+## Animate Cat and Fox
+
+![The Cat preset running in Crimson Hollow with the animal motion library open](animal.png)
+
+Select **Cat** or **Fox** to open **Idle**, **Walk**, **Run**, **Jump** and **Pounce**. The two animals share these clips. Your human characters and uploads keep a separate set. OpenSprite remembers the selected clip in each group and exports the active group.
+
+Choose **Edit rig** to adjust the body and leg pivots for the character. Choose **Edit frames** to pose the body, paws and four tail segments on one frame. In the joint list, “near” means the side closest to the viewer. Duplicate a clip from its menu to keep a copy before editing.
+
+Camera and video tracking work with human rigs. Switching to an animal stops the camera. **Record clip** captures playback of the animal at the chosen FPS. Uploading a new image starts the human rig workflow.
 
 ## Set game dimensions
 
@@ -71,9 +87,21 @@ Choose capture FPS and press **R** or **Record clip** to start and stop. The plu
 
 For side views and overlapping limbs, choose **Load motion guide** before extraction. Click the loaded filename to remove it. Guide keyframes constrain the measured motion over time. They can also animate a held accessory. They are specific to the original video's timing and remain optional. The resulting poses are saved in your clip.
 
-To follow the demo, import [Kai-walk.webm](../examples/Kai-walk.webm) at 24 FPS and select [Walk.guide.json](../examples/Walk.guide.json). Switch portraits during playback to preview the walk on each character. For other videos, start without this guide. It follows the exact timing of the sample clip.
+To follow the [demo](OpenSprite-Presets.mp4), choose Sky and import [Kai-walk.webm](../examples/Kai-walk.webm) at 24 FPS and select [Walk.guide.json](../examples/Walk.guide.json). Switch portraits during playback to preview the walk on each character. For other videos, start without this guide. It follows the exact timing of the sample clip.
 
 The guide format is `OpenSprite/curves-1`. Each channel contains increasing `[sourceSeconds, value]` pairs and an `allowance` for variation from tracking. Zero locks that channel to the guide. Channels 0 and 1 use fractions of character height. Channels 2–19 use degrees relative to the rig and channel 21 controls the prop's absolute angle in degrees. Set `ground` to true to align the lower foot with the floor.
+
+## Edit individual frames
+
+![Frame editor with the joint handles, pose settings, onion skin and thumbnail strip](frame-editor.png)
+
+1. Select a preset, recording or imported clip. Choose **Edit frames**, press **E**, or double-click the timeline. The editor works inside the current trim range.
+2. Click a thumbnail or move the scrubber. The left and right arrow keys step through poses. Toggle **Onion skin** to compare the previous and next frames. The preview plays the actual saved poses at the clip FPS.
+3. Drag the pelvis to move the sprite or drag a joint to rotate a bone. You can also select the joint by name and use its slider. A pose change affects only the current frame.
+4. Shift-click another thumbnail or hold Shift with the arrow keys to select a range. **Delete** removes it, **Duplicate** inserts a copy after it, and **Smooth** rebuilds it between its neighbors. Smooth wraps across the loop boundary and needs two unselected frames. At least one frame must remain.
+5. Use the editor undo and redo buttons or Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z. **Cancel** discards the session. **Apply edits** commits the result to the timeline as one undoable change.
+
+Frames outside the trim range stay in the clip. When loop blending is enabled, applying an edit saves the visible blended poses and resets the blend setting to zero so the blend is applied only once. **Trim** can still change the in and out points. Use the clip menu to duplicate an original take before deleting frames if you want to keep both versions.
 
 ## Timeline and game assets
 
@@ -95,7 +123,7 @@ The JSON frames array contains rectangle coordinates from the top left, duration
 - Select up to 24 images totaling 32 MB per upload. Cleanup scales very large inputs to 4,096 pixels on the longest side or 12 megapixels. The rig uses at most 1,024 pixels on the longest edge. Use the cleanup PNG download for a larger cutout.
 - Capture or extract up to 120 seconds and 3,600 output frames per clip. For a long video choose a shorter range. Large exports may require grid mode, smaller frames or separate batches.
 - Optical flow is sensitive to cuts, fast jumps, repeated textures and occlusion. Review and correct the motion before adding the clip. This is single-subject 2D tracking.
-- Space plays or pauses. R records. B toggles the rig, O onion skin, G grid, F expanded canvas and L looping. Press ? for help.
+- Space plays or pauses. E opens the frame editor. R records. B toggles the rig, O onion skin, G grid, F expanded canvas and L looping. Press ? for help.
 
 
 ## Troubleshooting

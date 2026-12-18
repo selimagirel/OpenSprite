@@ -1,6 +1,6 @@
 {
   "name": "opensprite",
-  "version": "1.4.0",
+  "version": "1.5.2",
   "description": "Rig sprites, retarget movement from a webcam or video, and export transparent 2D animation frames.",
   "author": {
     "name": "Selim.py",

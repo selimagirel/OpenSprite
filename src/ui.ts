@@ -232,6 +232,7 @@ export const layout = `
  <section id="capture">
  <h2>${icon('ScanLine', 19)}<span id="captureTitle">Motion capture</span><span id="trackStats" title="Camera frames analyzed per second and average frame processing time"></span><span class="spacer"></span>${button('captureInfo', 'CircleHelp', 'How to capture motion', 16)}</h2>
  <div id="monitor"><canvas id="feed"></canvas><div id="feedBadge"><i class="dot"></i><span>Demo</span></div><div class="corners"></div><div class="corners lower"></div>${button('recenter', 'Focus', 'Recenter on current pose', 16)}</div>
+ <div id="animalTip" hidden><p>Drag paws and tail joints in the frame editor. Choose a human character for camera and video tracking.</p><button class="secondary" id="poseAnimal">${icon('Pencil', 15)} Edit frames</button></div>
  <div class="sourceRow"><button class="secondary" id="camera">${icon('Video', 16)} Camera</button><button class="secondary" id="videoImport" title="Import a reference video">${icon('FileVideo', 16)} Import video</button></div>
  <button id="calibrate" hidden>${icon('PersonStanding', 16)} Calibrate rest pose</button>
  </section>
@@ -252,7 +253,7 @@ export const layout = `
     ${button('play', 'Play', 'Play (Space)', 18, 'primary')}${button('next', 'StepForward', 'Next frame (→)', 17)}${button('last', 'SkipForward', 'Last frame (End)', 16)}
     <i class="sep"></i>${button('loop', 'Repeat2', 'Loop playback (L)', 19, 'on')}${select('speed', [0.25, 0.5, 0.75, 1, 1.5, 2], 1, '×', 'Playback speed')}
   </div>
-  <div id="trackEnd"><span id="position"></span><i class="sep"></i><button class="secondary" id="trim">${icon('Scissors', 15)} Trim</button></div>
+  <div id="trackEnd"><span id="position"></span><i class="sep"></i><button class="secondary" id="editFrames" aria-label="Edit frames" title="Edit frames (E)">${icon('Pencil', 15)}<span>Edit frames</span></button><button class="secondary" id="trim">${icon('Scissors', 15)} Trim</button></div>
  </div>
  <div id="scroll"><div id="timeline"><div id="ruler"></div><div id="strip"></div>
  <div id="range"><div id="in" title="Drag start"></div><div id="out" title="Drag end"></div></div>

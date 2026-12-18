@@ -6,15 +6,17 @@
 </p>
 
 <p align="center">
-  <a href="docs/OpenSprite-Presets.mp4"><img src="docs/preview.gif" width="960" alt="A single walk cycle applied to Kai, Fern, Nova and Bolt on different pixel-art stages in OpenSprite"></a>
+  <a href="docs/OpenSprite-Presets.mp4"><img src="docs/preview.gif" width="960" alt="Sky, Ruby and Onyx walk on pixel-art stages, followed by Cat and Fox running in OpenSprite"></a>
 </p>
 
 <p align="center">
-  <a href="docs/OpenSprite-Presets.mp4"><strong>Watch the preset demo</strong></a> · 39 seconds · 1080p60 · Silent<br>
+  <a href="docs/OpenSprite-Presets.mp4"><strong>Watch the OpenSprite walkthrough</strong></a> · 47 seconds · 1080p60 · Original music and sound effects<br>
   <a href="docs/guide.md">User guide</a> · <a href="examples/Kai-walk.webm">Sample walk video</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-OpenSprite is a browser-based animation editor for 2D games. Rig your own artwork or start with Kai, Fern, Nova or Bolt. Record a movement once, try it on different characters, and export the frames with timing and coordinates for your game.
+OpenSprite is a browser-based animation editor for 2D games. Rig your own artwork or start with Sky, Ruby, Onyx, Cat or Fox. Record a movement once, try it on different characters, and export the frames with timing and coordinates for your game.
+
+![Sky, Ruby and Onyx with the Cat and Fox presets](docs/library.png)
 
 ## Run locally
 
@@ -31,11 +33,22 @@ The first run downloads three model files, about 20 MB total, and verifies their
 
 ## Make your first animation
 
-1. **Pick a character.** Choose Fern, then play **Walk**. Switch to Bolt while the timeline is running to see the same poses on a different rig.
+1. **Pick a character.** Choose Sky, then play **Walk**. Switch to Ruby while the timeline is running to see the same poses on a different rig.
 2. **Try video tracking.** Choose **Import video** and open [Kai-walk.webm](examples/Kai-walk.webm). Set capture to 24 FPS. Scrub to a clear frame and drag the joints onto the subject.
 3. **Review the result.** To reproduce the demo, use **Load motion guide** and select [Walk.guide.json](examples/Walk.guide.json) before choosing **Extract motion**. The optional guide contains hand-timed corrections for this particular walk. Pause the preview to refine a joint, then choose **Add clip**.
 4. **Set the game size.** Try 64 × 64 and 128 × 128 in **Frame**. Switch stages or choose **Transparent**. Use **Trim** to set the loop.
-5. **Export.** Choose **Export → Complete**, select your clips, choose rows or a grid, then **Download ZIP**. The preview lets you inspect the actual packed frames and download the sheet or atlas separately.
+5. **Clean up the walk.** In **Edit frames**, select frame 4 and enable **Onion skin**. Click **Smooth**, step forward once, delete frame 5, and apply the edits. The sample now has 31 frames.
+6. **Export.** Choose **Export → Complete**, select your clips, choose rows or a grid, then **Download ZIP**. The preview lets you inspect the actual packed frames and download the sheet or atlas separately.
+
+## Edit a walk or animate an animal
+
+![A comparison of three separate OpenSprite exports showing Sky, Ruby and Onyx standing and walking together on the Crimson Hollow stage](docs/motion-loops.gif)
+
+Sky, Ruby and Onyx play **Idle** and **Walk** from the supplied animation at 10 FPS. Idle has 10 frames and Walk has 13. Run, Jump and Attack use the character rig.
+
+Press **E** on the timeline to [edit frames](docs/guide.md#edit-individual-frames). Drag a joint to fix one pose. Shift-click a range to delete, duplicate or smooth it. Preview the loop, then choose **Apply edits** to update the clip and its export.
+
+Choose **Cat** or **Fox** to open the animal clips. Both have four legs and a tail with four controls. Try **Run** or **Pounce**, then adjust a paw or the tail tip. Your human clips return when you switch back. The comparison above combines three exports. The editor works on one character at a time.
 
 ## Other ways to animate
 
@@ -62,6 +75,7 @@ Coordinates start at the top left. `meta.frameTags` uses inclusive, zero-based f
 
 - Camera frames, reference videos and artwork are processed in the browser. OpenSprite makes no upload requests for your media.
 - One project is saved locally in this browser at this site address. Changing ports or browsers opens a different storage area. Clearing site data erases the saved project. Export the assets you want to keep.
+- Camera and video tracking use a human pose model. Animals use the built-in rigs, editable clips and playback recording.
 - Tracking follows one subject in 2D. Overlapping limbs, fast turns and cuts can require corrections. Video support depends on browser codecs. Webcam access requires localhost or HTTPS.
 - The demo is presented at 60 FPS with shortened processing waits. Exported animation timing follows the chosen clip FPS.
 
@@ -70,7 +84,7 @@ Coordinates start at the top left. `meta.frameTags` uses inclusive, zero-based f
 | Command | Purpose |
 | --- | --- |
 | `npm run setup` | Prepare model files and WebAssembly runtimes. Runs automatically before development and production builds. |
-| `npm test` | Check calibration, motion filtering, bone lengths, foot contact, playback and sample guides. |
+| `npm test` | Check calibration, motion filtering, bone lengths, foot contact, playback, sample guides, frame editing and animal rigs. |
 | `npm run build` | Type-check and create the static site in `dist/`. |
 | `npm start` | Serve the built site on the local machine. Stop the dev server first if it uses port 5190. |
 

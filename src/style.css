@@ -1630,17 +1630,14 @@ progress {
 .characterArt.checker {
   background-color: #292929;
 }
-.characterArt[data-hero='kai'] {
+.characterArt[data-hero='sky'] {
   background: linear-gradient(150deg, #122828, #1a5147);
 }
-.characterArt[data-hero='nova'] {
+.characterArt[data-hero='ruby'] {
   background: linear-gradient(150deg, #241222, #511833);
 }
-.characterArt[data-hero='bolt'] {
+.characterArt[data-hero='onyx'] {
   background: linear-gradient(150deg, #231906, #573309);
-}
-.characterArt[data-hero='fern'] {
-  background: linear-gradient(150deg, #14211d, #254232);
 }
 .characterArt canvas,
 .characterArt img {
@@ -2690,3 +2687,72 @@ dialog.receipt {
     padding-inline: 9px;
   }
 }
+
+#starters {
+  grid-auto-columns: calc((100% - 20px) / 5);
+  gap: 5px;
+}
+.characterArt[data-hero='cat'] {
+  background: linear-gradient(150deg, #5b5685, #2e2d4e);
+}
+.characterArt[data-hero='fox'] {
+  background: linear-gradient(150deg, #712f1d, #442323);
+}
+#editFrames {
+  height: 30px;
+  font-size: 12px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#trackEnd {
+  gap: 9px;
+}
+#right.animal :is(.sourceRow, #motionTools, #settings > .slider, #recenter, #captureInfo) {
+  display: none;
+}
+#animalTip {
+  display: grid;
+  gap: 15px;
+}
+#animalTip p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cecece;
+}
+#animalTip button {
+  color: var(--accent);
+  font-size: 12px;
+}
+@media (max-width: 1090px) {
+  #position,
+  #trackEnd .sep {
+    display: none;
+  }
+}
+@media (max-width: 825px) and (min-width: 751px), (max-width: 495px) {
+  #editFrames span {
+    display: none;
+  }
+  #editFrames {
+    padding: 0 7px;
+  }
+  #trackEnd {
+    gap: 5px;
+  }
+}
+@media (max-width: 395px) {
+  #trackEnd #trim {
+    font-size: 0;
+    gap: 0;
+    padding: 0 7px;
+  }
+  #playback {
+    gap: 1px;
+  }
+  #playback .sep {
+    display: none;
+  }
+}
+
+#presets{grid-template-columns:repeat(3,minmax(0,1fr))}

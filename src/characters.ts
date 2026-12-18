@@ -1,95 +1,59 @@
-import { createCanvas, demo, loadImage, type Character, type Rig, type Source } from './rig'
+import { heroes, heroTile, top } from './heroes'
+import { createCanvas, type Character, type Rig, type Source } from './rig'
+import { animalExamples, animalPoints, animalRest, paintAnimal } from './animal'
 import { examples, type Clip } from './motion'
 
 export type Entry = Character & { id: string; preview?: string }
 type DocumentState = { name: string; clips: Clip[]; selected: number }
-export type Project = DocumentState & { characters: Entry[]; active: string; size: number }
+export type Project = DocumentState & {
+  characters: Entry[]
+  active: string
+  size: number
+  other?: Pick<DocumentState, 'clips' | 'selected'>
+}
 export type Legacy = DocumentState & { char: Character }
 
-// The three equally sized cells in cast.png each have their own bind pose.
-// Coordinates here are in the local 724 x 724 frame, before retargeting.
-function cast(name: string, cell: number, coords: number[][]): Entry {
-  return {
-    id: name.toLowerCase(),
-    name,
-    sources: [
-      { name: name + '.png', part: 0, url: './cast.png', cell, pivots: coords.map(([x, y]) => ({ x, y })) },
-    ],
+function animals(): Entry[] {
+  return (['cat', 'fox'] as const).map((animal) => ({
+    id: animal,
+    animal,
+    name: animal === 'cat' ? 'Cat' : 'Fox',
     rig: [],
-  }
+    sources: [{ name: animal, part: 0, url: '' }],
+  }))
+}
+// Share animations within a body plan. Keep the other collection in the
+// project so switching between people and animals never overwrites a take.
+export function switchBank(project: Project, next: Entry) {
+  if (!!current(project).animal === !!next.animal) return false
+  const previous = { clips: project.clips, selected: project.selected }
+  const bank = project.other ?? { clips: next.animal ? animalExamples() : examples(), selected: 0 }
+  project.other = previous
+  project.clips = bank.clips
+  project.selected = bank.selected
+  return true
 }
 export function starters(): Entry[] {
-  return [
-    { ...demo, id: 'kai', name: 'Kai' },
-    cast('Nova', 0, [
-      [399, 401],
-      [395, 227],
-      [395, 122],
-      [321, 268],
-      [278, 342],
-      [246, 405],
-      [238, 444],
-      [471, 268],
-      [507, 342],
-      [539, 404],
-      [544, 444],
-      [349, 409],
-      [299, 553],
-      [271, 629],
-      [222, 685],
-      [442, 409],
-      [475, 554],
-      [485, 628],
-      [550, 684],
-    ]),
-    cast('Bolt', 1, [
-      [354, 408],
-      [354, 235],
-      [350, 145],
-      [264, 274],
-      [225, 347],
-      [198, 420],
-      [184, 460],
-      [442, 274],
-      [477, 347],
-      [504, 420],
-      [525, 460],
-      [311, 421],
-      [260, 522],
-      [227, 633],
-      [171, 683],
-      [401, 421],
-      [452, 522],
-      [482, 631],
-      [536, 683],
-    ]),
-    cast('Fern', 2, [
-      [338, 411],
-      [340, 236],
-      [333, 142],
-      [266, 279],
-      [215, 365],
-      [184, 411],
-      [169, 448],
-      [407, 279],
-      [452, 364],
-      [469, 412],
-      [478, 449],
-      [299, 423],
-      [249, 547],
-      [211, 632],
-      [159, 681],
-      [385, 423],
-      [420, 544],
-      [442, 633],
-      [496, 681],
-    ]),
-  ]
+  const people = heroes.map(({ name, left, joints }, cell) => ({
+    id: name.toLowerCase(),
+    name,
+    rig: [],
+    sources: [
+      {
+        name: name + '.png',
+        url: './heroes.png',
+        part: 0,
+        cell,
+        pivots: joints.map(([x, y]) => ({ x: (x - left) / 8, y: (y - top) / 8 })),
+      },
+    ],
+  }))
+  return [...people, ...animals()]
 }
 export const newProject = (): Project => ({
   name: 'Untitled project',
   characters: starters(),
-  active: 'kai',
+  active: 'sky',
   size: 128,
   clips: examples(),
   selected: 0,
@@ -126,18 +90,44 @@ export async function uploaded(project: Project, sources: Source[], original?: C
 }
 export async function restore(data?: Project | Legacy): Promise<Project> {
   if (!data) return newProject()
-  if ('characters' in data) return { ...data, size: data.size || 128 }
+  // Upgrade only untouched sample clips, including the inactive bank.
+  const samples = examples()
+  const upgrade = (clips: Clip[]) =>
+    clips.map((c) => {
+      if (c.source || c.start || c.end !== c.frames.length - 1 || c.blend) return c
+      const hashes =
+        c.fps === 12
+          ? [1904087568, 1961301574, -136547085, 958173587, 605911133]
+          : c.fps === 24
+            ? [1609223472, -1503203833]
+            : []
+      if (!hashes.length) return c
+      let h = 0
+      for (const p of c.frames) for (const v of p) h = (Math.imul(h, 31) + Math.round(v * 100000)) | 0
+      const i = hashes.indexOf(h)
+      return i >= 0 && samples[i].name === c.name ? samples[i] : c
+    })
+  if ('characters' in data && current(data).animal) {
+    if (data.other) data.other.clips = upgrade(data.other.clips)
+  } else data.clips = upgrade(data.clips)
+  if ('characters' in data) {
+    const characters = starters().map((c) => {
+      const saved = data.characters.find((old) => old.id === c.id)
+      return saved ? { ...c, rig: saved.rig, strokes: saved.strokes } : c
+    })
+    characters.push(...data.characters.filter((c) => !!c.preview || !!c.sources[0]?.image))
+    const active = characters.some((c) => c.id === data.active) ? data.active : 'sky'
+    return { ...data, characters, active, size: data.size || 128 }
+  }
   const project: Project = {
     name: data.name,
     selected: data.selected,
     clips: data.clips,
     characters: starters(),
-    active: 'kai',
+    active: 'sky',
     size: 128,
   }
-  if (data.char.sources[0].url === demo.sources[0].url) {
-    Object.assign(project.characters[0], { rig: data.char.rig, strokes: data.char.strokes })
-  } else {
+  if (data.char.sources[0].url !== './kai.png') {
     const entry = await uploaded(project, data.char.sources, data.char)
     project.characters.push(entry)
     project.active = entry.id
@@ -159,12 +149,6 @@ export function makePreview(rig: Rig) {
 
 // Small portrait crops keep faces legible in the sidebar. The library shows
 // the entire frame, including the extent of layered uploads.
-const portraits: Record<string, number[]> = {
-  kai: [398, -36, 520],
-  nova: [192, -14, 400],
-  bolt: [157, -14, 392],
-  fern: [130, -6, 402],
-}
 export function characterArt(c: Entry, large = false) {
   const source = c.sources[0]
   const card = document.createElement('span')
@@ -180,14 +164,34 @@ export function characterArt(c: Entry, large = false) {
   const canvas = createCanvas(large ? 300 : 152)
   card.dataset.hero = c.id
   card.append(canvas)
-  loadImage(source.url)
+  if (c.animal) {
+    const q = animalPoints(animalRest, Array(21).fill(0).concat(0.58, 0.73, 0.4, 0.06))
+    const scale = canvas.width / (large ? 130 : 43)
+    paintAnimal(
+      canvas.getContext('2d')!,
+      c.animal,
+      q,
+      0,
+      scale,
+      canvas.width / 2 - (large ? 74 : 110) * scale,
+      canvas.height / 2 - (large ? 67 : 57) * scale,
+    )
+    return card
+  }
+  const cell = source.cell!
+  heroTile(cell)
     .then((image) => {
-      const size = image.height
-      const [x, y, w] = large ? [0, 0, size] : portraits[c.id]
+      const {
+        left,
+        face: [x, y, w],
+      } = heroes[cell]
       const ctx = canvas.getContext('2d')!
-      ctx.imageSmoothingEnabled = true
-      ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(image, (source.cell ?? 0) * size + x, y, w, w, 0, 0, canvas.width, canvas.height)
+      ctx.imageSmoothingEnabled = false
+      const center = [344, 992, 1636][cell]
+      if (large)
+        ctx.drawImage(image, (center - left) / 8 - 72, 0, 144, 144, 0, 0, canvas.width, canvas.height)
+      else
+        ctx.drawImage(image, (x - left) / 8, (y - top) / 8, w / 8, w / 8, 0, 0, canvas.width, canvas.height)
     })
     .catch(() => {
       card.textContent = 'Preview unavailable'

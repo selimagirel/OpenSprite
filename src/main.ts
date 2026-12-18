@@ -1,3 +1,4 @@
+import { editFrames } from './frameEditor'
 import { showReceipt } from './receipt'
 import { cleanup } from './cleanup'
 import { calibrate } from './calibration'
@@ -5,6 +6,7 @@ import { importMotion } from './video'
 import './style.css'
 import {
   current,
+  switchBank,
   makePreview,
   characterArt,
   restore,
@@ -155,7 +157,7 @@ function revealStage() {
 function pickerCard(c: Entry, large = false) {
   const btn = document.createElement('button')
   btn.className = 'characterChoice'
-  btn.title = c.name + (large ? ' · 19 joints' : ' · Switch character')
+  btn.title = c.name + (large ? (c.animal ? ' · 23 joints' : ' · 19 joints') : ' · Switch character')
   btn.setAttribute('aria-label', 'Switch to ' + c.name)
   btn.setAttribute('aria-pressed', String(c.id === project.active))
   btn.append(characterArt(c, large))
@@ -189,7 +191,17 @@ function updateProfile() {
   view.frameSize = project.size
   text('projectName', project.name)
   text('file', character().name)
-  $('file').title = character().name + ' · Rigged · 19 joints'
+  const animal = !!character().animal
+  if (animal && live) void camera()
+  $('right').classList.toggle('animal', animal)
+  $('animalTip').hidden = !animal
+  text('captureTitle', animal ? 'Animal motion' : 'Motion capture')
+  $('record').title = animal
+    ? 'Record animal playback'
+    : live
+      ? 'Record your movement'
+      : 'Record playback. Turn on Camera to record your own movements.'
+  $('file').title = character().name + ' · Rigged · ' + (animal ? 23 : 19) + ' joints'
   $('file').setAttribute('aria-live', 'polite')
   const starter = project.characters.filter((c) => !c.preview)
   const mine = project.characters.filter((c) => c.preview)
@@ -209,8 +221,9 @@ function gallery() {
   const mine = project.characters.filter((c) => c.preview)
   modal(
     'Character library',
-    '<p>Pick a character to try the same motion. Each character keeps its own rig.</p>' +
+    '<p>Characters share motion clips within their group. Switching groups keeps your edits.</p>' +
       '<h4>Starter characters</h4><div class="galleryGrid" id="presets"></div>' +
+      '<h4>Animals</h4><div class="galleryGrid" id="animals"></div>' +
       '<h4>My uploads</h4>' +
       (mine.length
         ? '<div class="galleryGrid" id="myCharacters"></div>'
@@ -234,7 +247,7 @@ function gallery() {
   for (const c of project.characters) {
     const card = document.createElement('div')
     card.append(pickerCard(c, true))
-    $(c.preview ? 'myCharacters' : 'presets').append(card)
+    $(c.preview ? 'myCharacters' : c.animal ? 'animals' : 'presets').append(card)
     if (!c.preview) continue
     const options = document.createElement('div')
     options.className = 'manage'
@@ -284,6 +297,11 @@ async function changeCharacter(c: Entry, removePrevious = false) {
     if (removePrevious) {
       snapshot()
       project.characters = project.characters.filter((other) => other.id !== project.active)
+    }
+    if (switchBank(project, c)) {
+      idx = clip().start
+      lastTick = performance.now()
+      zoom(1, true)
     }
     project.active = c.id
     rig = next
@@ -774,6 +792,22 @@ function controls() {
     dirty = true
   })
   act('trim', trim)
+  act('editFrames', () => {
+    if (lock || opening || rec || view.editing) return
+    playing(false)
+    follow(false)
+    editFrames(rig, clip(), idx, project.size, (c, i) => {
+      snapshot()
+      project.clips[project.selected] = c
+      idx = i
+      library()
+      timeline()
+      position()
+      save()
+    })
+  })
+  $('timeline').ondblclick = () => $('editFrames').click()
+  act('poseAnimal', () => $('editFrames').click())
   act('project', () =>
     ask('Rename project', 'Project name', project.name, 'Save', (s) => {
       snapshot()
@@ -794,7 +828,9 @@ function controls() {
       '<p>' +
         (live
           ? 'Record the current camera input.'
-          : 'Record playback of your selected clip. To capture your own movement, turn on Camera first.') +
+          : character().animal
+            ? 'Record playback of your selected animal clip.'
+            : 'Record playback of your selected clip. To capture your own movement, turn on Camera first.') +
         '</p>',
     ),
   )
@@ -908,6 +944,7 @@ function controls() {
         home: 'first',
         end: 'last',
         l: 'loop',
+        e: 'editFrames',
         o: 'onion',
         b: 'bones',
         g: 'grid',
@@ -1078,6 +1115,8 @@ function busy() {
     'next',
     'prev',
     'trim',
+    'editFrames',
+    'poseAnimal',
     'speed',
   ])
     disabled(id, !!rec || view.editing || opening || lock)
@@ -1133,7 +1172,7 @@ function editing(start: boolean, apply = false) {
     zoom(1, true)
   }
   paintMode(false)
-  $('editMode').hidden = !start || rig.layers.length !== 1
+  $('editMode').hidden = !start || rig.layers.length !== 1 || !!character().animal
   $('rigTools').hidden = !start
   $('stage').classList.toggle('editing', start)
   busy()
@@ -1276,6 +1315,7 @@ async function setCharacter(sources: Source[], review = true, size = sources[0].
     snapshot()
     const firstUpload = project.characters.findIndex((c) => !!c.preview)
     project.characters.splice(firstUpload < 0 ? project.characters.length : firstUpload, 0, char)
+    switchBank(project, char)
     project.active = char.id
     project.size = size
     rig = result
@@ -1517,7 +1557,7 @@ function tick(now: number) {
       }
       if (dirty || following) view.draw(rig, p, before, after, following)
     }
-    view.monitor(tracker, live, mirror, th, p)
+    view.monitor(tracker, live, mirror, th, p, rig)
     dirty = false
   }
 }
@@ -1532,7 +1572,7 @@ function help() {
   <h4>Capture a performance</h4><p>Choose Camera, then Calibrate rest pose. Hold a T-pose or A-pose with your whole body in view. Open Motion feel to choose Direct, Natural or Fluid. Natural balances responsiveness with follow-through. Plant feet steadies ankles at rest. The camera readout shows frames analyzed per second and processing time. Higher smoothing reduces jitter. Low-confidence joints hold their last reliable angle.</p>
   <p>Record clip saves up to two minutes or 3,600 frames. With the camera off, recording samples playback. No raw camera or reference video is saved.</p>
   <h4>Use a reference video</h4><p>Import an MP4, WebM or MOV. Scrub to a clear frame and adjust the handles. Extract motion, review the result and select Add clip. For stylized animation you can track visual details with optical flow only.</p>
-  <h4>Refine and export</h4><p>Drag the mint handles or use Trim to set the range and blend the loop. Export preserves transparency and excludes the preview overlays.</p>
+  <h4>Refine and export</h4><p>Choose Edit frames (E) to pose joints, delete frames or smooth a range. Use Trim to set the range and blend the loop. Export preserves transparency and excludes the preview overlays.</p>
   <div class="shortcuts">${[
     ['Space', 'Play / pause'],
     ['← →', 'Step frame'],
