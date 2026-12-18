@@ -38,7 +38,7 @@ At 100% zoom on a platform, small frames occupy fewer pixels in the same scene. 
 
 ## Try a motion without a camera
 
-Choose **Import video** and open the included [Kai walk clip](../examples/Kai-walk.webm). Position the reference handles on the sprite, then click **Extract motion**. Play the result, pause to correct a joint, and select **Add clip**. The motion appears in the library and plays on the current character. Uploading another character keeps your clips.
+Choose **Import video** and open the included [Ruby walk clip](../examples/Ruby-walk.webm). Position the reference handles on the sprite, then click **Extract motion**. Play the result, pause to correct a joint, and select **Add clip**. The motion appears in the library and plays on the current character. Uploading another character keeps your clips.
 
 ## Prepare a character
 
@@ -87,7 +87,7 @@ Choose capture FPS and press **R** or **Record clip** to start and stop. The plu
 
 For side views and overlapping limbs, choose **Load motion guide** before extraction. Click the loaded filename to remove it. Guide keyframes constrain the measured motion over time. They can also animate a held accessory. They are specific to the original video's timing and remain optional. The resulting poses are saved in your clip.
 
-To follow the [demo](OpenSprite-Presets.mp4), choose Sky and import [Kai-walk.webm](../examples/Kai-walk.webm) at 24 FPS and select [Walk.guide.json](../examples/Walk.guide.json). Switch portraits during playback to preview the walk on each character. For other videos, start without this guide. It follows the exact timing of the sample clip.
+To follow the [demo](OpenSprite-Presets.mp4), choose Sky and import [Ruby-walk.webm](../examples/Ruby-walk.webm) at 24 FPS and select [Ruby.guide.json](../examples/Ruby.guide.json). Switch portraits during playback to preview the walk on each character. For other videos, start without this guide. It follows the exact timing of the sample clip.
 
 The guide format is `OpenSprite/curves-1`. Each channel contains increasing `[sourceSeconds, value]` pairs and an `allowance` for variation from tracking. Zero locks that channel to the guide. Channels 0 and 1 use fractions of character height. Channels 2–19 use degrees relative to the rig and channel 21 controls the prop's absolute angle in degrees. Set `ground` to true to align the lower foot with the floor.
 

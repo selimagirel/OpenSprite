@@ -1,6 +1,6 @@
 # Contributing to OpenSprite
 
-Thanks for helping improve OpenSprite. For a bug report, include the browser, OS, steps to reproduce, expected result and actual result. If an import fails, include the file type, frame dimensions and duration. The bundled [walk clip](examples/Kai-walk.webm) is a useful way to demonstrate a problem without sharing personal footage.
+Thanks for helping improve OpenSprite. For a bug report, include the browser, OS, steps to reproduce, expected result and actual result. If an import fails, include the file type, frame dimensions and duration. The bundled [walk clip](examples/Ruby-walk.webm) is a useful way to demonstrate a problem without sharing personal footage.
 
 ## Local development
 

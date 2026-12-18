@@ -8,7 +8,7 @@ Sky, Ruby and Onyx use the [supplied transparent character artwork](public/heroe
 
 Cat and Fox are drawn and animated in [animal.ts](src/animal.ts). Their pixel artwork is generated locally from the rig. The motion comparison in the README combines three exported clips on a preview stage.
 
-The [walk reference](examples/Kai-walk.webm) is a 12 FPS render of Kai’s earlier walk cycle. The matching [guide](examples/Walk.guide.json) contains hand-timed corrections. The [demo](docs/OpenSprite-Presets.mp4) shows this example in the editor with cursor animation, camera framing and shortened processing time. The sample video and motion guide are included in the repository. The walkthrough uses an original synthesized pixel-game score and synchronized sound effects.
+The [walk reference](examples/Ruby-walk.webm) shows Ruby’s 13 Walk frames at 10 FPS. The [motion guide](examples/Ruby.guide.json) uses the matching preset poses. The [silent walkthrough](docs/OpenSprite-Presets.mp4) shows Ruby’s movement applied to Sky, with manual joint adjustments, a scripted cursor and shortened processing waits.
 
 ## Libraries and models
 

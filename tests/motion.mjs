@@ -183,7 +183,7 @@ try {
   assert.deepEqual(between(c, 3, 0.9, false), frames[3])
   console.log('Playback interpolation passed key preservation, angle wrapping and endpoints.')
   const { parseGuide, guided } = await server.ssrLoadModule('/src/guide.ts')
-  const raw = await readFile(new URL('../examples/Walk.guide.json', import.meta.url), 'utf8')
+  const raw = await readFile(new URL('../examples/Ruby.guide.json', import.meta.url), 'utf8')
   const walk = parseGuide(raw)
   assert.equal(walk.format, 'OpenSprite/curves-1')
   assert.deepEqual(parseGuide(raw.replace('OpenSprite/', 'SpriteRig/')).channels, walk.channels)

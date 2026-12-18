@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/OpenSprite-Presets.mp4"><strong>Watch the OpenSprite walkthrough</strong></a> · 47 seconds · 1080p60 · Original music and sound effects<br>
-  <a href="docs/guide.md">User guide</a> · <a href="examples/Kai-walk.webm">Sample walk video</a> · <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="docs/OpenSprite-Presets.mp4"><strong>Watch the OpenSprite walkthrough</strong></a> · 47 seconds · 1080p60 · Silent<br>
+  <a href="docs/guide.md">User guide</a> · <a href="examples/Ruby-walk.webm">Sample walk video</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 OpenSprite is a browser-based animation editor for 2D games. Rig your own artwork or start with Sky, Ruby, Onyx, Cat or Fox. Record a movement once, try it on different characters, and export the frames with timing and coordinates for your game.
@@ -34,8 +34,8 @@ The first run downloads three model files, about 20 MB total, and verifies their
 ## Make your first animation
 
 1. **Pick a character.** Choose Sky, then play **Walk**. Switch to Ruby while the timeline is running to see the same poses on a different rig.
-2. **Try video tracking.** Choose **Import video** and open [Kai-walk.webm](examples/Kai-walk.webm). Set capture to 24 FPS. Scrub to a clear frame and drag the joints onto the subject.
-3. **Review the result.** To reproduce the demo, use **Load motion guide** and select [Walk.guide.json](examples/Walk.guide.json) before choosing **Extract motion**. The optional guide contains hand-timed corrections for this particular walk. Pause the preview to refine a joint, then choose **Add clip**.
+2. **Try video tracking.** Choose **Import video** and open [Ruby-walk.webm](examples/Ruby-walk.webm). Set capture to 24 FPS with Sky selected. Scrub to a clear frame and drag the joints onto the subject.
+3. **Review the result.** To reproduce the demo, use **Load motion guide** and select [Ruby.guide.json](examples/Ruby.guide.json) before choosing **Extract motion**. The optional guide uses the joint rotations from Ruby’s Walk preset to stabilize this particular clip. Pause the preview to refine a joint, then choose **Add clip**.
 4. **Set the game size.** Try 64 × 64 and 128 × 128 in **Frame**. Switch stages or choose **Transparent**. Use **Trim** to set the loop.
 5. **Clean up the walk.** In **Edit frames**, select frame 4 and enable **Onion skin**. Click **Smooth**, step forward once, delete frame 5, and apply the edits. The sample now has 31 frames.
 6. **Export.** Choose **Export → Complete**, select your clips, choose rows or a grid, then **Download ZIP**. The preview lets you inspect the actual packed frames and download the sheet or atlas separately.
